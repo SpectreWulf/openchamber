@@ -13,6 +13,7 @@ import { Icon } from "@/components/icon/Icon";
 import { useI18n } from '@/lib/i18n';
 import { installAuthSessionFocusWatch, useAuthSessionStore } from '@/lib/runtime-auth-expiry';
 import { AuthExpiredBanner } from './AuthExpiredBanner';
+import { useAuthScreenEntry } from '@/hooks/useAuthScreenEntry';
 import { applyDesktopClientToken, captureRuntimeIdentity, installRenewedClientTokenAdoption, isRuntimeIdentityActive } from './desktopClientToken';
 import { getRuntimeBearerTokenSync, getRuntimeExtraHeadersSync } from '@/lib/runtime-auth';
 import { subscribeRuntimeEndpointChanged } from '@/lib/runtime-switch';
@@ -370,12 +371,7 @@ export const SessionAuthGate: React.FC<SessionAuthGateProps> = ({
     }
   }, [skipAuth, state]);
 
-  React.useEffect(() => {
-    if (state === 'locked' && !isSubmitting && passwordInputRef.current) {
-      passwordInputRef.current.focus();
-      passwordInputRef.current.select();
-    }
-  }, [state, isSubmitting]);
+  useAuthScreenEntry(state, isSubmitting, passwordInputRef);
 
   React.useEffect(() => {
     if (skipAuth) {

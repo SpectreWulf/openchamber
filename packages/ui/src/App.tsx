@@ -2,6 +2,8 @@ import { OpenCodeCompatibilityGate } from '@/components/update/OpenCodeCompatibi
 import React from 'react';
 import { startDiagnosticCapture } from '@/lib/diagnostics/capture';
 import { AppStartupOverlay } from '@/components/ui/AppStartupOverlay';
+import { skipBootAnimation } from '@/lib/bootAnimation';
+import { useInitialLoadingScreen } from '@/hooks/useInitialLoadingScreen';
 import { WindowLayout } from '@/components/layout/WindowLayout';
 import { AppLinkConfirmDialog } from '@/components/chat/AppLinkConfirmDialog';
 import { SnippetQuickCreateDialog } from '@/components/snippets/SnippetQuickCreateDialog';
@@ -47,7 +49,6 @@ import {
   getInjectedBootOutcome,
   getBootInjectionStatus,
   resolveDesktopBootView,
-  canDismissInitialLoading,
   shouldRestartDesktopBootFlow,
   type BootInjectionStatus,
   type DesktopBootView,
@@ -74,7 +75,6 @@ import type { RuntimeAPIs } from '@/lib/api/types';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { lazyWithChunkRecovery } from '@/lib/chunkLoadRecovery';
 import { useOnDemandComponent } from '@/hooks/useOnDemandComponent';
-import { preloadFileTypeSprite } from '@/lib/fileTypeIcons';
 import { useI18n } from '@/lib/i18n';
 import { applyMobileKeyboardMode } from '@/lib/mobileKeyboardMode';
 import { SyncAppEffects } from '@/apps/AppEffects';
@@ -342,46 +342,7 @@ function App({ apis }: AppProps) {
   const bootOutcomeKnown = bootInjectionStatus === 'valid';
   const bootViewIsMain = bootView?.screen === 'main';
 
-  // Splash dismissal: the shell and composer are usable before OpenCode is
-  // ready, so the splash leaves as soon as the shell mounts. Desktop shells
-  // still require a valid boot outcome, which picks main, chooser or recovery.
-  React.useEffect(() => {
-    if (!canDismissInitialLoading({
-      isDesktopShell: isDesktopRuntime,
-      bootOutcomeKnown,
-    })) {
-      return;
-    }
-
-    // The shell is now interactive: fetch the file-type icons off the startup path.
-    preloadFileTypeSprite();
-
-    const timer = setTimeout(() => {
-      const loadingElement = document.getElementById('initial-loading');
-      if (loadingElement) {
-        loadingElement.classList.add('fade-out');
-        setTimeout(() => {
-          loadingElement.remove();
-        }, 300);
-      }
-    }, 150);
-
-    return () => clearTimeout(timer);
-  }, [isDesktopRuntime, bootOutcomeKnown]);
-
-  // Deterministic malformed handling: update splash text so the user
-  // sees a specific error instead of a generic spinner, but do NOT
-  // dismiss the splash (that only happens on a valid outcome).
-  React.useEffect(() => {
-    if (!isDesktopRuntime || bootInjectionStatus !== 'malformed') {
-      return;
-    }
-
-    const loadingElement = document.getElementById('initial-loading');
-    if (loadingElement) {
-      loadingElement.textContent = 'Desktop startup failed — please restart the app.';
-    }
-  }, [isDesktopRuntime, bootInjectionStatus]);
+  useInitialLoadingScreen({ isDesktopRuntime, bootInjectionStatus, bootView, initRetryExhausted });
 
   React.useEffect(() => {
     // VS Code runtime bootstraps config + sessions after the managed OpenCode instance reports "connected".
@@ -444,18 +405,6 @@ function App({ apis }: AppProps) {
       setInitRetryExhausted(false);
     }
   }, [isInitialized]);
-
-  React.useEffect(() => {
-    if (!initRetryExhausted) return;
-
-    const loadingElement = document.getElementById('initial-loading');
-    if (loadingElement) {
-      loadingElement.classList.add('fade-out');
-      setTimeout(() => {
-        loadingElement.remove();
-      }, 300);
-    }
-  }, [initRetryExhausted]);
 
   // Startup recovery: poll until providers AND agents are loaded.
   // loadProviders/loadAgents resolve normally even on failure (errors swallowed),
@@ -751,6 +700,7 @@ function App({ apis }: AppProps) {
 
       if (attempts >= MAX_ATTEMPTS) {
         // Max attempts reached - keep polling but show error
+        skipBootAnimation();
         const loadingElement = document.getElementById('initial-loading');
         if (loadingElement && !loadingElement.textContent?.includes('taking longer')) {
           loadingElement.textContent = 'Desktop startup is taking longer than expected...';
