@@ -262,6 +262,19 @@ test('a click before the app is ready waits for it, then skips the opening', () 
   expectClean();
 });
 
+test('clicks reach the app while it rises, but not before', () => {
+  storage.setItem(BOOT_STORAGE_KEY, String(START));
+  run('app');
+  // happy-dom keeps old computed styles when a sibling's class changes, so match the rule itself.
+  const rule = '#root.oc-boot-rising~.oc-boot';
+  const passing = () => ['oc-boot-back', 'oc-boot-front'].map((id) => at(id)!.matches(rule));
+  expect(bootAnimationScript('app')).toContain(`${rule}{pointer-events:none}`);
+  expect(passing()).toEqual([false, false]);
+  page.__OPENCHAMBER_BOOT_ANIMATION__!.ready();
+  advance(0);
+  expect(passing()).toEqual([true, true]);
+});
+
 test('an error screen is uncovered at once', () => {
   storage.setItem(BOOT_STORAGE_KEY, String(START));
   run('app');
