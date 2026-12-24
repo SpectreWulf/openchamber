@@ -7,6 +7,7 @@ import { DesktopHostSwitcherInline } from '@/components/desktop/DesktopHostSwitc
 import { ServerListButton } from '@/components/connection/ServerUnavailableScreen';
 import { useI18n } from '@/lib/i18n';
 import { subscribeRuntimeEndpointChanged } from '@/lib/runtime-switch';
+import { skipBootAnimation } from '@/lib/bootAnimation';
 import { recoverOpenCode, type OpenCodeCompatibility } from '@/lib/opencode/compatibility';
 import { runCompatibilityCheck, takeCompatibilityCheck, type CompatibilityCheck } from './openCodeCompatibilityCheck';
 import { ScrollableOverlay } from '@/components/ui/ScrollableOverlay';
@@ -55,6 +56,7 @@ export const OpenCodeCompatibilityGate: React.FC<CompatibilityGateProps> = ({ ch
 
   React.useEffect(() => {
     if (compatibility?.state === 'incompatible') {
+      skipBootAnimation();
       document.getElementById('initial-loading')?.remove();
     }
   }, [compatibility]);

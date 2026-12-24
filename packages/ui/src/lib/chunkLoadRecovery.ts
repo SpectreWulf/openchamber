@@ -1,4 +1,5 @@
 import { lazy } from 'react';
+import { skipBootAnimation } from './bootAnimation';
 import { isVSCodeRuntime } from './desktop';
 import { getBootstrapMessages, readStoredLocaleForBootstrap } from './i18n/bootstrap';
 
@@ -75,6 +76,7 @@ export async function importWithChunkRecovery<T>(load: () => Promise<T>): Promis
 }
 
 function showStartupLoadFailed(): void {
+  skipBootAnimation();
   const root = document.getElementById('root');
   if (!root) return;
   const messages = getBootstrapMessages(readStoredLocaleForBootstrap());

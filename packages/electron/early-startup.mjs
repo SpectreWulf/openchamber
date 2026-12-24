@@ -12,6 +12,7 @@ import { isSplashColor } from './remote-page-policy.mjs';
 import { shouldUseLinuxTransparency } from './linux-window-transparency.mjs';
 import { supportsAcrylic } from './windows-acrylic.mjs';
 import { macTrafficLightPosition, macosMajorVersion } from './macos-titlebar.mjs';
+import { bootAnimationScript } from '../../scripts/brand/boot-animation.mjs';
 import { clearAppImageArgv0FromProcessEnv } from '@openchamber/web/server/lib/inherited-env.js';
 import { WINDOWS_REGISTRY_PATH_KEYS, expandWindowsEnvReferences, parseWindowsRegistryPath, windowsRegistryPathQuery } from '@openchamber/web/server/lib/opencode/windows-registry-path.js';
 import { parseJsonFileText } from '@openchamber/web/server/lib/shared/json-values.js';
@@ -230,11 +231,14 @@ const buildStartupSplashHtml = () => {
       .stack {
         display: grid;
         justify-items: center;
+        /* The connection status sits below the cube of the boot animation. */
+        margin-top: 200px;
       }
     </style>
   </head>
   <body>
     <div class="stack"></div>
+    <script>${bootAnimationScript('splash')}</script>
   </body>
   </html>`;
 };

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button } from './button';
 import { Card, CardContent, CardHeader, CardTitle } from './card';
+import { skipBootAnimation } from '@/lib/bootAnimation';
 import { copyTextToClipboard } from '@/lib/clipboard';
 import { useI18n } from '@/lib/i18n';
 import { Icon } from "@/components/icon/Icon";
@@ -43,6 +44,7 @@ class InnerErrorBoundary extends React.Component<InnerErrorBoundaryProps, ErrorB
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    skipBootAnimation();
     this.setState({ error, errorInfo, copied: false });
 
     console.error('Error caught by boundary:', error, errorInfo);

@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useI18n } from '@/lib/i18n';
+import { skipBootAnimation } from '@/lib/bootAnimation';
 import { OpenChamberLogo } from './OpenChamberLogo';
 
 const SLOW_START_HINT_DELAY_MS = 10_000;
@@ -14,7 +15,10 @@ export const AppStartupOverlay: React.FC<{ ready: boolean; animated?: boolean }>
   React.useEffect(() => {
     if (ready) return;
     setSlow(false);
-    const timer = setTimeout(() => setSlow(true), SLOW_START_HINT_DELAY_MS);
+    const timer = setTimeout(() => {
+      setSlow(true);
+      skipBootAnimation();
+    }, SLOW_START_HINT_DELAY_MS);
     return () => clearTimeout(timer);
   }, [ready]);
 

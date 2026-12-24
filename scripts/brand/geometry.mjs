@@ -4,7 +4,8 @@
 // origin. The roof is the rhombus around (0, -24); the tiers are smaller
 // rhombi with the same centre.
 
-const HX = 41.568;
+export const CUBE_HALF_WIDTH = 41.568;
+const HX = CUBE_HALF_WIDTH;
 const ROOF_HY = 24;
 const ROOF_CY = -24;
 

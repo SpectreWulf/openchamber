@@ -21,7 +21,10 @@ screen, and only then imports `main.mjs`, which adopts that window through
 served as `openchamber-ui://app/__splash` by the same scheme handler as the
 application, so the navigation to the application stays on one origin and
 Chromium keeps the splash frame until the application has painted; a splash on
-a `data:` URL is another origin and the process swap shows an empty frame. Deep links and second launches
+a `data:` URL is another origin and the process swap shows an empty frame. The
+splash draws the closed logo cube of the boot animation and the application
+document continues it (see *Boot animation* in `scripts/brand/DOCUMENTATION.md`);
+with a `data:` splash the animation ends at that navigation. Deep links and second launches
 that arrive before `main.mjs` is loaded are buffered by the entry and replayed
 once startup has resolved. The frame colour, window state, splash markup and
 window options live in `early-startup.mjs` so the early window and any later

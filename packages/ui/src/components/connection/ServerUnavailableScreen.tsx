@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { OverlayContainerContext } from '@/components/ui/overlay-container';
 import { Spinner } from '@/components/ui/spinner';
 import type { RuntimeAPIs } from '@/lib/api/types';
+import { useSkipBootAnimation } from '@/hooks/useSkipBootAnimation';
 import { copyTextToClipboard } from '@/lib/clipboard';
 import { isDesktopLocalOriginActive, isDesktopShell, isVSCodeRuntime, restartDesktopApp } from '@/lib/desktop';
 import { buildDiagnosticLog } from '@/lib/diagnostics/export';
@@ -49,6 +50,7 @@ export const ServerUnavailableScreen: React.FC<{ apis: { settings: RecoverySetti
   const host = useConnectionNoticeHost();
   const title = t(unavailable === 'opencode' ? 'connection.unavailable.opencode.title' : 'connection.unavailable.server.title');
   const warmMessage = warm && unavailable ? `${title} · ${t('connection.unavailable.keepWriting')}` : '';
+  useSkipBootAnimation(unavailable !== null && !warm);
   const notice = unavailable && (!warmOnly || warm) ? <ServerUnavailableNotice unavailable={unavailable} settings={apis.settings} title={title} warmMessage={warmMessage} reprobe={reprobe} /> : null;
   return (
     <>

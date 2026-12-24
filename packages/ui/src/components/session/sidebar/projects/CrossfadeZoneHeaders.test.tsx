@@ -28,6 +28,10 @@ test('uses virtual row starts for zone handoffs', async () => {
     Object.defineProperty(globalThis, name, { configurable: true, writable: true, value });
   }
 
+  // The boot animation scales the whole app: a 28px header then has a 0.5px rect.
+  Object.defineProperty(dom.HTMLElement.prototype, 'offsetHeight', { configurable: true, get: () => 28 });
+  Object.defineProperty(dom.Element.prototype, 'getBoundingClientRect', { configurable: true, value: () => new dom.DOMRect(0, 0, 5, 0.5) });
+
   const container = document.createElement('div');
   document.body.append(container);
   const { createRoot } = await import('react-dom/client');
@@ -47,6 +51,7 @@ test('uses virtual row starts for zone handoffs', async () => {
 
     const layer = container.querySelector<HTMLElement>('[data-sidebar-crossfade-layer]');
     expect(layer?.textContent).toBe('First');
+    expect(container.querySelector<HTMLElement>('[data-zone-header-slot]')?.style.height).toBe('28px');
 
     const scroller = scrollRef.current;
     if (!scroller) throw new Error('Missing test scroller');
