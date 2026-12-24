@@ -57,7 +57,7 @@ export function CrossfadeZoneHeaders({ suspended = false, layoutKey = '', scroll
     let rows: HTMLElement | null = null;
     let headerHeight = 0;
     const measureHeader = (entry: HeaderEntry) => {
-      headerHeight = entry.host.getBoundingClientRect().height;
+      headerHeight = entry.host.offsetHeight;
       entry.slot.style.height = `${headerHeight}px`;
     };
 
