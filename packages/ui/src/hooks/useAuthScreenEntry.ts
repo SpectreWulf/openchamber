@@ -1,5 +1,5 @@
 import React from 'react';
-import { signalBootReady, skipBootAnimation } from '@/lib/bootAnimation';
+import { skipBootAnimation } from '@/lib/bootAnimation';
 import type { GateState } from '@/components/auth/sessionAuthGateState';
 
 export const useAuthScreenEntry = (
@@ -8,8 +8,7 @@ export const useAuthScreenEntry = (
   passwordInputRef: React.RefObject<HTMLInputElement | null>,
 ): void => {
   React.useEffect(() => {
-    if (state === 'locked') signalBootReady();
-    else if (state === 'error' || state === 'rate-limited') skipBootAnimation();
+    if (state === 'locked' || state === 'error' || state === 'rate-limited') skipBootAnimation();
   }, [state]);
 
   React.useEffect(() => {

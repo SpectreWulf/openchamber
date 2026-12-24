@@ -115,6 +115,21 @@ describe('chunk load recovery', () => {
     expect(reloads).toBe(1);
   });
 
+  test('a startup import whose file is gone takes the boot animation off the Reload button', async () => {
+    const root = document.createElement('div');
+    root.id = 'root';
+    document.body.append(root);
+    let skips = 0;
+    Object.assign(windowInstance, { __OPENCHAMBER_BOOT_ANIMATION__: { ready: () => {}, skip: () => { skips += 1; } } });
+
+    await rejectionOf(importAtStartup(async () => {
+      throw missingChunk();
+    }));
+
+    expect(root.querySelector('button')?.textContent).toBe('Reload');
+    expect(skips).toBe(1);
+  });
+
   test('a failed start is logged once and leaves no unhandled rejection', async () => {
     const root = document.createElement('div');
     root.id = 'root';

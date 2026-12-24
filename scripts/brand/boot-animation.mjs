@@ -68,16 +68,20 @@ export const runBootAnimation = (K) => {
   const now = Date.now();
   let started = now;
   let stored = null;
-  let storageFails = false;
-  try { stored = sessionStorage.getItem(K.key); } catch { storageFails = true; }
+  const markDone = () => {
+    try { sessionStorage.setItem(K.key, 'done'); } catch {
+      try { sessionStorage.removeItem(K.key); } catch {}
+    }
+  };
+  try { stored = sessionStorage.getItem(K.key); } catch {}
   if (K.app) {
-    if (!window.__OPENCHAMBER_ELECTRON__) return;
-    if (storageFails) {
-      if (performance.getEntriesByType('navigation')[0]?.type === 'reload') return;
-      started = now - enter;
-    } else {
-      started = Number(stored);
-      if (!(started > 0)) return;
+    started = Number(stored);
+    if (!window.__OPENCHAMBER_ELECTRON__ || !(started > 0)) return;
+    // The shell may load the app twice while starting; both loads are of type
+    // `navigate`. Only a reload is not a continuation of the splash.
+    if (performance.getEntriesByType('navigation')[0]?.type !== 'navigate') {
+      markDone();
+      return;
     }
   } else if (stored) {
     started = Number(stored);
@@ -93,16 +97,12 @@ export const runBootAnimation = (K) => {
   const pulses = [];
   const nodes = [];
   let observer;
+  let limitTimer;
   let isReady = false;
   let skipWanted = false;
   let opened = false;
   let finished = false;
 
-  const markDone = () => {
-    try { sessionStorage.setItem(K.key, 'done'); } catch {
-      try { sessionStorage.removeItem(K.key); } catch {}
-    }
-  };
   const finish = () => {
     if (finished) return;
     finished = true;
@@ -231,6 +231,8 @@ export const runBootAnimation = (K) => {
       ready: guard(() => {
         if (isReady || finished) return;
         isReady = true;
+        observer?.disconnect();
+        clearTimeout(limitTimer);
         if (reduced || skipWanted) finish();
         else timers.push(setTimeout(guard(open), Math.max(0, started + minimumTotal - exit - Date.now())));
       }),
@@ -242,7 +244,8 @@ export const runBootAnimation = (K) => {
     const watchMounted = () => {
       if (loading?.isConnected) return;
       observer.disconnect();
-      timers.push(setTimeout(finish, limit));
+      limitTimer = setTimeout(finish, limit);
+      timers.push(limitTimer);
     };
     observer = new MutationObserver(watchMounted);
     observer.observe(root, { childList: true });

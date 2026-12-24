@@ -141,19 +141,56 @@ test('no animation outside the desktop shell, in a window without a splash, or a
   expect(covered()).toBe(false);
 });
 
-test('blocked storage: a boot still opens the cube, a reload does not', () => {
+test('blocked storage: without a verified splash the app shows no animation', () => {
   const blocked = () => { throw new Error('blocked'); };
   storage = { getItem: blocked, setItem: blocked, removeItem: blocked };
   run('app');
-  page.__OPENCHAMBER_BOOT_ANIMATION__!.ready();
-  advance(0);
-  expect(opening()).toBe(true);
-  advance(TIMING.exit + 1000);
+  expect(covered()).toBe(false);
   expectClean();
+});
 
+test('the shell loading the app a second time while starting continues the cube', () => {
+  storage.setItem(BOOT_STORAGE_KEY, String(START - 400));
+  run('app');
+  dom.document.querySelectorAll('.oc-boot, body > style').forEach((node) => node.remove());
+  animations = [];
+  now += 300;
+  run('app');
+  expect(covered()).toBe(true);
+  expect(animations.every((animation) => animation.currentTime === 700)).toBe(true);
+});
+
+test('a reload before the app is ready does not play the cube, and neither does a later load', () => {
+  storage.setItem(BOOT_STORAGE_KEY, String(START - 400));
   navigationType = 'reload';
   run('app');
   expect(covered()).toBe(false);
+  expectClean();
+
+  navigationType = 'navigate';
+  run('app');
+  expect(covered()).toBe(false);
+});
+
+test('the ten second limit does not cut an opening that has started', () => {
+  storage.setItem(BOOT_STORAGE_KEY, String(START));
+  run('app');
+  mountReact();
+  advance(TIMING.limit - 100);
+  page.__OPENCHAMBER_BOOT_ANIMATION__!.ready();
+  advance(TIMING.exit);
+  expect(opening()).toBe(true);
+  advance(1000);
+  expectClean();
+});
+
+test('React mounting after the ready signal does not start the limit', () => {
+  storage.setItem(BOOT_STORAGE_KEY, String(START));
+  run('app', { ...TIMING, limit: 100 });
+  page.__OPENCHAMBER_BOOT_ANIMATION__!.ready();
+  mountReact();
+  advance(TIMING.exit);
+  expect(opening()).toBe(true);
 });
 
 test('ready opens at once without a minimum, even during the entrance, and leaves nothing behind', () => {
