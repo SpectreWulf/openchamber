@@ -22,6 +22,7 @@ const CSS = `
 #root.oc-boot-rising{position:relative;z-index:${LAYER + 1}}
 #oc-boot-front{z-index:${LAYER + 2}}
 #root.oc-boot-rising~.oc-boot{pointer-events:none}
+#root.oc-boot-rising .cm-cursorLayer{visibility:hidden}
 .oc-boot-fill,.oc-boot-paper{position:absolute;inset:0;background:var(--splash-background)}
 .oc-boot-paper{opacity:0;box-shadow:0 0 60px rgb(0 0 0/.5)}
 .oc-boot-layer{position:absolute;inset:0;display:grid;place-items:center;transform-origin:50% calc(50% - 32px);will-change:transform,opacity}

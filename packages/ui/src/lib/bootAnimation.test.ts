@@ -275,6 +275,21 @@ test('clicks reach the app while it rises, but not before', () => {
   expect(passing()).toEqual([true, true]);
 });
 
+test('the composer cursor is hidden only while the app rises', () => {
+  storage.setItem(BOOT_STORAGE_KEY, String(START));
+  run('app');
+  at('root')!.insertAdjacentHTML('beforeend', '<div class="cm-cursorLayer"></div>');
+  const rule = '#root.oc-boot-rising .cm-cursorLayer';
+  const hidden = () => dom.document.querySelector('.cm-cursorLayer')!.matches(rule);
+  expect(bootAnimationScript('app')).toContain(`${rule}{visibility:hidden}`);
+  expect(hidden()).toBe(false);
+  page.__OPENCHAMBER_BOOT_ANIMATION__!.ready();
+  advance(0);
+  expect(hidden()).toBe(true);
+  page.__OPENCHAMBER_BOOT_ANIMATION__!.skip();
+  expect(hidden()).toBe(false);
+});
+
 test('an error screen is uncovered at once', () => {
   storage.setItem(BOOT_STORAGE_KEY, String(START));
   run('app');
